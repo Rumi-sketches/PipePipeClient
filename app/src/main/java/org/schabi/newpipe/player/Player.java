@@ -3174,13 +3174,18 @@ public final class Player implements
                 reloadPlayQueueManager();
                 break;
             case ERROR_CODE_DECODER_INIT_FAILED:
-                AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity())
-                        .setTitle(R.string.decoder_init_failure)
-                        .setMessage(R.string.unable_to_decode_summary)
-                        .setPositiveButton(R.string.ok, (dialog, which) -> {
-                            // Handle "Yes" click
-                        });
-                builder.show();
+                // No activity to host the dialog when e.g. playing in the background; just
+                // shut playback down silently in that case.
+                final AppCompatActivity decoderErrorActivity = getParentActivity();
+                if (decoderErrorActivity != null) {
+                    new AlertDialog.Builder(decoderErrorActivity)
+                            .setTitle(R.string.decoder_init_failure)
+                            .setMessage(R.string.unable_to_decode_summary)
+                            .setPositiveButton(R.string.ok, (dialog, which) -> {
+                                // Handle "Yes" click
+                            })
+                            .show();
+                }
 
                 onPlaybackShutdown();
                 break;
